@@ -1,0 +1,6 @@
+{
+  "name": "Kickcut",
+  "description": "Drop a short video, pair it with your own track or a royalty-free Funk and Phonk library, and generate a beat-synced edit with real video export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
