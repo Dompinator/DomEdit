@@ -230,28 +230,28 @@ export const EDIT_PRESETS: EditStylePreset[] = [
 export const DEFAULT_EDIT_SETTINGS: EditSettings = {
   styleId: 'sigma-drift',
   archetypeId: 'aura-edit',
-  fusionEnabled: true,
+  fusionEnabled: false,
   secondaryArchetypeId: 'auto',
   colorGrade: 'obsidian-teal',
   intensity: 88,
-  shake: 42,
-  zoomPunch: 45,
-  rgbSplit: 54,
+  shake: 28,
+  zoomPunch: 42,
+  rgbSplit: 32,
   flash: 52,
-  gradeStrength: 82,
-  grain: 24,
+  gradeStrength: 86,
+  grain: 20,
   vhsWarp: 0,
   velocityRamps: true,
   beatCuts: true,
   letterbox: true,
-  negativeFrame: true,
+  negativeFrame: false,
   mirrorCuts: false,
   slowedReverb: false,
-  syncLyrics: true,
-  sfxEnabled: true,
+  syncLyrics: false,
+  sfxEnabled: false,
   textBehindSubject: true,
   crispEnhance: true,
-  particles: 38,
+  particles: 44,
   impactText: '',
   showImpactText: false,
 };
@@ -271,33 +271,35 @@ export function getArchetypeTuning(id: EditArchetypeId): Partial<EditSettings> {
   switch (id) {
     case 'aura-edit':
       return {
+        styleId: 'sigma-drift',
         colorGrade: 'obsidian-teal',
-        intensity: 90,
-        shake: 42,
-        zoomPunch: 48,
-        rgbSplit: 46,
-        flash: 58,
-        gradeStrength: 88,
-        grain: 24,
+        intensity: 88,
+        shake: 18,
+        zoomPunch: 38,
+        rgbSplit: 26,
+        flash: 54,
+        gradeStrength: 90,
+        grain: 16,
         vhsWarp: 0,
         velocityRamps: true,
         beatCuts: true,
         letterbox: true,
-        negativeFrame: true,
+        negativeFrame: false,
         mirrorCuts: false,
         crispEnhance: true,
-        particles: 48,
+        particles: 56,
       };
     case 'velocity-twixtor':
       return {
+        styleId: 'clean-cinema',
         colorGrade: 'cyan-void',
-        intensity: 92,
-        shake: 38,
-        zoomPunch: 68,
-        rgbSplit: 54,
-        flash: 64,
-        gradeStrength: 82,
-        grain: 14,
+        intensity: 86,
+        shake: 14,
+        zoomPunch: 56,
+        rgbSplit: 34,
+        flash: 40,
+        gradeStrength: 78,
+        grain: 8,
         vhsWarp: 0,
         velocityRamps: true,
         beatCuts: true,
@@ -305,93 +307,18 @@ export function getArchetypeTuning(id: EditArchetypeId): Partial<EditSettings> {
         negativeFrame: false,
         mirrorCuts: false,
         crispEnhance: true,
-        particles: 24,
+        particles: 16,
       };
     case 'freeze-frame':
       return {
+        styleId: 'brazilian-bounce',
         colorGrade: 'crimson-heat',
-        intensity: 94,
-        shake: 66,
-        zoomPunch: 56,
-        rgbSplit: 52,
-        flash: 70,
-        gradeStrength: 84,
-        grain: 20,
-        vhsWarp: 0,
-        velocityRamps: true,
-        beatCuts: true,
-        letterbox: false,
-        negativeFrame: true,
-        mirrorCuts: false,
-        crispEnhance: true,
-        particles: 36,
-      };
-    case 'jedag-jedug':
-      return {
-        colorGrade: 'crimson-heat',
-        intensity: 98,
-        shake: 76,
-        zoomPunch: 88,
-        rgbSplit: 78,
-        flash: 82,
-        gradeStrength: 80,
-        grain: 12,
-        vhsWarp: 0,
-        velocityRamps: true,
-        beatCuts: true,
-        letterbox: false,
-        negativeFrame: false,
-        mirrorCuts: true,
-        crispEnhance: true,
-        particles: 30,
-      };
-    case 'ae-flow':
-      return {
-        colorGrade: 'film-amber',
-        intensity: 80,
-        shake: 24,
-        zoomPunch: 40,
-        rgbSplit: 34,
-        flash: 32,
-        gradeStrength: 82,
-        grain: 22,
-        vhsWarp: 0,
-        velocityRamps: true,
-        beatCuts: true,
-        letterbox: true,
-        negativeFrame: false,
-        mirrorCuts: false,
-        crispEnhance: true,
-        particles: 44,
-      };
-    case 'impact-frame':
-      return {
-        colorGrade: 'ink-mono',
-        intensity: 98,
-        shake: 64,
-        zoomPunch: 44,
-        rgbSplit: 32,
-        flash: 86,
-        gradeStrength: 96,
-        grain: 40,
-        vhsWarp: 0,
-        velocityRamps: true,
-        beatCuts: true,
-        letterbox: true,
-        negativeFrame: true,
-        mirrorCuts: false,
-        crispEnhance: true,
-        particles: 28,
-      };
-    case '3d-parallax':
-      return {
-        colorGrade: 'obsidian-teal',
-        intensity: 82,
-        shake: 22,
-        zoomPunch: 38,
+        intensity: 96,
+        shake: 52,
+        zoomPunch: 68,
         rgbSplit: 44,
-        flash: 40,
-        gradeStrength: 84,
+        flash: 74,
+        gradeStrength: 86,
         grain: 18,
         vhsWarp: 0,
         velocityRamps: true,
@@ -400,18 +327,79 @@ export function getArchetypeTuning(id: EditArchetypeId): Partial<EditSettings> {
         negativeFrame: false,
         mirrorCuts: false,
         crispEnhance: true,
-        particles: 56,
+        particles: 12,
       };
-    case '1v1-rivals':
+    case 'jedag-jedug':
       return {
+        styleId: 'brazilian-bounce',
         colorGrade: 'crimson-heat',
-        intensity: 92,
-        shake: 50,
-        zoomPunch: 42,
-        rgbSplit: 58,
-        flash: 60,
+        intensity: 100,
+        shake: 88,
+        zoomPunch: 94,
+        rgbSplit: 78,
+        flash: 86,
         gradeStrength: 82,
-        grain: 16,
+        grain: 10,
+        vhsWarp: 14,
+        velocityRamps: true,
+        beatCuts: true,
+        letterbox: false,
+        negativeFrame: false,
+        mirrorCuts: true,
+        crispEnhance: true,
+        particles: 22,
+      };
+    case 'ae-flow':
+      return {
+        styleId: 'clean-cinema',
+        colorGrade: 'film-amber',
+        intensity: 76,
+        shake: 10,
+        zoomPunch: 30,
+        rgbSplit: 18,
+        flash: 26,
+        gradeStrength: 88,
+        grain: 26,
+        vhsWarp: 0,
+        velocityRamps: true,
+        beatCuts: true,
+        letterbox: true,
+        negativeFrame: false,
+        mirrorCuts: false,
+        crispEnhance: true,
+        particles: 62,
+      };
+    case 'impact-frame':
+      return {
+        styleId: 'hardcore-phonk',
+        colorGrade: 'ink-mono',
+        intensity: 100,
+        shake: 76,
+        zoomPunch: 58,
+        rgbSplit: 22,
+        flash: 94,
+        gradeStrength: 100,
+        grain: 48,
+        vhsWarp: 0,
+        velocityRamps: true,
+        beatCuts: true,
+        letterbox: true,
+        negativeFrame: true,
+        mirrorCuts: true,
+        crispEnhance: true,
+        particles: 0,
+      };
+    case '3d-parallax':
+      return {
+        styleId: 'slowed-reverb',
+        colorGrade: 'obsidian-teal',
+        intensity: 80,
+        shake: 8,
+        zoomPunch: 34,
+        rgbSplit: 28,
+        flash: 24,
+        gradeStrength: 84,
+        grain: 14,
         vhsWarp: 0,
         velocityRamps: true,
         beatCuts: true,
@@ -419,7 +407,27 @@ export function getArchetypeTuning(id: EditArchetypeId): Partial<EditSettings> {
         negativeFrame: false,
         mirrorCuts: false,
         crispEnhance: true,
-        particles: 24,
+        particles: 72,
+      };
+    case '1v1-rivals':
+      return {
+        styleId: 'sigma-drift',
+        colorGrade: 'crimson-heat',
+        intensity: 94,
+        shake: 56,
+        zoomPunch: 50,
+        rgbSplit: 60,
+        flash: 64,
+        gradeStrength: 86,
+        grain: 12,
+        vhsWarp: 0,
+        velocityRamps: true,
+        beatCuts: true,
+        letterbox: true,
+        negativeFrame: false,
+        mirrorCuts: false,
+        crispEnhance: true,
+        particles: 28,
       };
   }
 }
@@ -461,11 +469,16 @@ export function generateInstantDirectedPlan(
   semanticSummary?: string,
   surpriseMe = false,
   fusionEnabled = true,
-  secondaryPref: EditArchetypeId | 'auto' = 'auto'
+  secondaryPref: EditArchetypeId | 'auto' = 'auto',
+  locks?: Partial<Record<'archetype' | 'fusion' | 'stylePreset' | 'colorGrade' | 'effects' | 'toggles', boolean>>,
+  currentStyleId: EditStyleId = 'sigma-drift',
+  currentColorGrade: ColorGradeId = 'obsidian-teal'
 ): {
   archetypeId: EditArchetypeId;
   secondaryArchetypeId: EditArchetypeId | 'auto';
   resolvedSecondary: EditArchetypeId;
+  fusionEnabled: boolean;
+  styleId: EditStyleId;
   colorGrade: ColorGradeId;
   tuning: Partial<EditSettings>;
   contentSummary: string;
@@ -490,26 +503,54 @@ export function generateInstantDirectedPlan(
   const isWarm = avgWarmth > 0.12;
   const isCool = avgWarmth < -0.08;
 
+  // Respect locks strictly!
   let archetypeId: EditArchetypeId = currentArchetype;
-  if (surpriseMe) {
+  if (surpriseMe && !locks?.archetype) {
     const allIds = EDIT_ARCHETYPES.map((a) => a.id).filter((id) => id !== currentArchetype);
     archetypeId = allIds[Math.floor(Math.random() * allIds.length)];
   }
 
+  let nextFusionEnabled = fusionEnabled;
+  let nextSecondaryPref: EditArchetypeId | 'auto' = secondaryPref;
+  if (surpriseMe && !locks?.fusion) {
+    nextFusionEnabled = Math.random() < 0.6;
+    if (nextFusionEnabled) {
+      const others = EDIT_ARCHETYPES.map((a) => a.id).filter((id) => id !== archetypeId);
+      nextSecondaryPref = others[Math.floor(Math.random() * others.length)];
+    } else {
+      nextSecondaryPref = 'auto';
+    }
+  }
+
   const resolvedSecondary = resolveSecondaryArchetype(
     archetypeId,
-    surpriseMe ? 'auto' : secondaryPref,
+    nextSecondaryPref,
     variationIndex + (surpriseMe ? Math.floor(Math.random() * 11) : 0)
   );
-  const nextSecondaryPref: EditArchetypeId | 'auto' = surpriseMe ? 'auto' : secondaryPref;
+
+  // Randomize Color & Look Preset on Surprise Me (unless locked!)
+  let nextStyleId: EditStyleId = currentStyleId;
+  let chosenPreset: EditStylePreset | undefined;
+  if (surpriseMe && !locks?.stylePreset) {
+    const presetPool = EDIT_PRESETS.filter((p) => p.id !== currentStyleId);
+    chosenPreset = presetPool[Math.floor(Math.random() * presetPool.length)] ?? EDIT_PRESETS[0];
+    nextStyleId = chosenPreset.id;
+  }
 
   const baseTuning = getArchetypeTuning(archetypeId);
-  const secTuning = fusionEnabled ? getArchetypeTuning(resolvedSecondary) : baseTuning;
+  const secTuning = nextFusionEnabled ? getArchetypeTuning(resolvedSecondary) : baseTuning;
 
   const allGrades: ColorGradeId[] = ['obsidian-teal', 'crimson-heat', 'ink-mono', 'vhs-fade', 'cyan-void', 'film-amber'];
-  let colorGrade: ColorGradeId = baseTuning.colorGrade ?? 'obsidian-teal';
-  if (surpriseMe) {
-    colorGrade = allGrades[Math.floor(Math.random() * allGrades.length)];
+  let colorGrade: ColorGradeId = currentColorGrade;
+  if (locks?.colorGrade) {
+    colorGrade = currentColorGrade;
+  } else if (surpriseMe) {
+    if (chosenPreset?.settings.colorGrade && Math.random() < 0.65) {
+      colorGrade = chosenPreset.settings.colorGrade;
+    } else {
+      const gradePool = allGrades.filter((g) => g !== currentColorGrade);
+      colorGrade = gradePool[Math.floor(Math.random() * gradePool.length)];
+    }
   } else {
     const gradePool: ColorGradeId[] = [];
     if (archetypeId === 'impact-frame') gradePool.push('ink-mono', 'obsidian-teal');
@@ -522,20 +563,38 @@ export function generateInstantDirectedPlan(
   }
 
   const effectiveBpm = Math.round(track.bpm * (slowedReverb ? 0.84 : 1));
-  const blendedShake = fusionEnabled
+  const blendedShake = nextFusionEnabled
     ? Math.round(((baseTuning.shake ?? 40) * 0.68 + (secTuning.shake ?? 40) * 0.32))
     : (baseTuning.shake ?? 40);
-  const blendedRgb = fusionEnabled
+  const blendedRgb = nextFusionEnabled
     ? Math.round(((baseTuning.rgbSplit ?? 45) * 0.65 + (secTuning.rgbSplit ?? 45) * 0.35))
     : (baseTuning.rgbSplit ?? 45);
 
-  const tuning: Partial<EditSettings> = {
-    ...baseTuning,
-    shake: slowedReverb ? Math.min(20, blendedShake) : blendedShake,
-    rgbSplit: blendedRgb,
-    negativeFrame: Boolean(baseTuning.negativeFrame || (fusionEnabled && secTuning.negativeFrame)),
-    gradeStrength: avgContrast > 0.68 ? Math.min(82, baseTuning.gradeStrength ?? 76) : baseTuning.gradeStrength,
-  };
+  // Merge preset look values (if not locked) + archetype tuning without touching sfxEnabled or syncLyrics
+  const tuning: Partial<EditSettings> = {};
+  if (!locks?.effects) {
+    Object.assign(tuning, {
+      intensity: baseTuning.intensity,
+      zoomPunch: chosenPreset?.settings.zoomPunch ?? baseTuning.zoomPunch,
+      shake: slowedReverb ? Math.min(20, blendedShake) : (chosenPreset?.settings.shake ?? blendedShake),
+      rgbSplit: chosenPreset?.settings.rgbSplit ?? blendedRgb,
+      flash: chosenPreset?.settings.flash ?? baseTuning.flash,
+      gradeStrength: avgContrast > 0.68 ? Math.min(84, baseTuning.gradeStrength ?? 78) : (chosenPreset?.settings.gradeStrength ?? baseTuning.gradeStrength),
+      grain: chosenPreset?.settings.grain ?? baseTuning.grain,
+      vhsWarp: chosenPreset?.settings.vhsWarp ?? baseTuning.vhsWarp,
+      particles: baseTuning.particles,
+    });
+  }
+  if (!locks?.toggles) {
+    Object.assign(tuning, {
+      letterbox: chosenPreset?.settings.letterbox ?? baseTuning.letterbox,
+      negativeFrame: Boolean(chosenPreset?.settings.negativeFrame ?? baseTuning.negativeFrame),
+      mirrorCuts: Boolean(chosenPreset?.settings.mirrorCuts ?? baseTuning.mirrorCuts),
+      velocityRamps: Boolean(baseTuning.velocityRamps ?? true),
+      beatCuts: Boolean(baseTuning.beatCuts ?? true),
+      crispEnhance: Boolean(baseTuning.crispEnhance ?? true),
+    });
+  }
 
   const lightingDesc = isDark ? 'low-light' : avgBright > 0.62 ? 'bright daylight' : 'balanced exposure';
   const toneDesc = isWarm ? 'warm tones' : isCool ? 'cool tones' : 'neutral palette';
@@ -549,15 +608,18 @@ export function generateInstantDirectedPlan(
 
   const archMeta = getArchetypeById(archetypeId);
   const secMeta = getArchetypeById(resolvedSecondary);
-  const styleLabel = fusionEnabled && resolvedSecondary !== archetypeId
+  const styleLabel = nextFusionEnabled && resolvedSecondary !== archetypeId
     ? `${archMeta.name} × ${secMeta.name}`
     : archMeta.name;
-  const directorNotes = `${surpriseMe ? 'Surprise ' : ''}${styleLabel} synced to ${effectiveBpm} BPM (${track.title})`;
+  const presetLabel = getPresetById(nextStyleId).name;
+  const directorNotes = `${surpriseMe ? 'Surprise ' : ''}${styleLabel} · ${presetLabel} · ${effectiveBpm} BPM`;
 
   return {
     archetypeId,
     secondaryArchetypeId: nextSecondaryPref,
     resolvedSecondary,
+    fusionEnabled: nextFusionEnabled,
+    styleId: nextStyleId,
     colorGrade,
     tuning,
     contentSummary,
@@ -595,76 +657,76 @@ interface ArchetypePalette {
 
 const ARCHETYPE_PALETTES: Record<EditArchetypeId, ArchetypePalette> = {
   'aura-edit': {
-    shots: ['wide', 'closeup-center', 'dutch-left', 'dutch-right', 'closeup-left'],
-    transitions: ['flash-white', 'shutter-blink', 'cross-zoom', 'whip-left', 'cross-dissolve'],
-    moves: ['slam-hold', 'push-in', 'slow-drift', 'orbit-sway'],
-    accents: ['aura-halo', 'echo-ghost', 'warm-flare', 'chromatic-burst'],
-    minCutGap: 0.36,
-    stutterChance: 0.12,
-    nonZoomBias: false,
-  },
-  'velocity-twixtor': {
-    shots: ['wide', 'closeup-center', 'closeup-left', 'closeup-right', 'dutch-left'],
-    transitions: ['cross-zoom', 'whip-left', 'whip-right', 'whip-up', 'perspective-flip', 'flash-white'],
-    moves: ['pull-out', 'slam-hold', 'pan-left', 'pan-right', 'bounce'],
-    accents: ['echo-ghost', 'chromatic-burst', 'warm-flare', 'none'],
-    minCutGap: 0.32,
-    stutterChance: 0.18,
-    nonZoomBias: false,
-  },
-  'freeze-frame': {
-    shots: ['freeze-pop', 'wide', 'closeup-center', 'freeze-pop', 'dutch-right'],
-    transitions: ['flash-white', 'impact-invert', 'shutter-blink', 'diagonal-slice', 'zoom-in'],
-    moves: ['push-in', 'slam-hold', 'tilt-swing', 'steady'],
-    accents: ['subject-freeze', 'neon-rim', 'chromatic-burst', 'speed-lines'],
-    minCutGap: 0.36,
-    stutterChance: 0.16,
-    nonZoomBias: false,
-  },
-  'jedag-jedug': {
-    shots: ['wide', 'closeup-center', 'dutch-left', 'dutch-right', 'kaleido'],
-    transitions: ['cross-zoom', 'zoom-out', 'spin-snap', 'perspective-flip', 'flash-white', 'whip-left'],
-    moves: ['bounce', 'tilt-swing', 'pull-out', 'step-pan'],
-    accents: ['chromatic-burst', 'neon-rim', 'echo-ghost', 'speed-lines'],
-    minCutGap: 0.28,
-    stutterChance: 0.26,
-    nonZoomBias: false,
-  },
-  'ae-flow': {
-    shots: ['wide', 'closeup-center', 'closeup-left', 'closeup-right', 'film-strip'],
-    transitions: ['whip-left', 'whip-right', 'whip-up', 'cross-zoom', 'spin-snap', 'film-burn'],
-    moves: ['pan-left', 'pan-right', 'orbit-sway', 'slow-drift', 'pull-out'],
-    accents: ['warm-flare', 'film-burn', 'echo-ghost', 'none'],
-    minCutGap: 0.4,
+    shots: ['wide', 'closeup-center', 'wide', 'closeup-left'],
+    transitions: ['flash-white', 'shutter-blink', 'cross-dissolve', 'zoom-in'],
+    moves: ['slow-drift', 'push-in', 'slam-hold'],
+    accents: ['aura-halo', 'aura-halo', 'echo-ghost'],
+    minCutGap: 0.48,
     stutterChance: 0.0,
     nonZoomBias: false,
   },
-  'impact-frame': {
-    shots: ['wide', 'closeup-center', 'dutch-left', 'dutch-right', 'pip-inset'],
-    transitions: ['impact-invert', 'diagonal-slice', 'shutter-blink', 'flash-white', 'whip-up'],
-    moves: ['slam-hold', 'tilt-swing', 'steady', 'push-in'],
-    accents: ['bw-punch', 'speed-lines', 'halftone', 'bw-punch'],
-    minCutGap: 0.3,
-    stutterChance: 0.32,
-    nonZoomBias: false,
-  },
-  '3d-parallax': {
-    shots: ['parallax-3d', 'pip-inset', 'parallax-3d', 'film-strip'],
-    transitions: ['perspective-flip', 'cross-zoom', 'diagonal-slice', 'slide-reveal', 'whip-up'],
-    moves: ['orbit-sway', 'pull-out', 'slow-drift', 'tilt-swing'],
-    accents: ['aura-halo', 'warm-flare', 'echo-ghost', 'none'],
-    minCutGap: 0.42,
+  'velocity-twixtor': {
+    shots: ['wide', 'closeup-center', 'closeup-right', 'closeup-left'],
+    transitions: ['cross-zoom', 'whip-left', 'whip-right', 'whip-up'],
+    moves: ['pull-out', 'pan-left', 'pan-right', 'slam-hold'],
+    accents: ['echo-ghost', 'none', 'chromatic-burst'],
+    minCutGap: 0.44,
     stutterChance: 0.05,
     nonZoomBias: false,
   },
-  '1v1-rivals': {
-    shots: ['wide', 'closeup-center', 'dutch-left', 'dutch-right', 'split-dual'],
-    transitions: ['wipe-split', 'diagonal-slice', 'whip-left', 'whip-right', 'flash-white'],
-    moves: ['step-pan', 'slam-hold', 'tilt-swing', 'pan-left', 'pan-right'],
-    accents: ['speed-lines', 'chromatic-burst', 'warm-flare', 'none'],
-    minCutGap: 0.34,
-    stutterChance: 0.12,
+  'freeze-frame': {
+    shots: ['freeze-pop', 'freeze-pop', 'closeup-center', 'freeze-pop', 'wide'],
+    transitions: ['flash-white', 'shutter-blink', 'impact-invert', 'zoom-in'],
+    moves: ['slam-hold', 'steady', 'push-in'],
+    accents: ['subject-freeze', 'subject-freeze', 'neon-rim'],
+    minCutGap: 0.42,
+    stutterChance: 0.08,
     nonZoomBias: false,
+  },
+  'jedag-jedug': {
+    shots: ['dutch-left', 'dutch-right', 'kaleido', 'wide', 'closeup-center'],
+    transitions: ['spin-snap', 'perspective-flip', 'cross-zoom', 'glitch-slice', 'zoom-out'],
+    moves: ['bounce', 'tilt-swing', 'step-pan'],
+    accents: ['chromatic-burst', 'neon-rim', 'speed-lines'],
+    minCutGap: 0.24,
+    stutterChance: 0.34,
+    nonZoomBias: false,
+  },
+  'ae-flow': {
+    shots: ['wide', 'film-strip', 'closeup-left', 'closeup-right', 'triptych'],
+    transitions: ['film-burn', 'whip-left', 'whip-right', 'slide-reveal', 'cross-dissolve'],
+    moves: ['orbit-sway', 'slow-drift', 'pan-left', 'pan-right'],
+    accents: ['film-burn', 'warm-flare', 'film-burn'],
+    minCutGap: 0.52,
+    stutterChance: 0.0,
+    nonZoomBias: true,
+  },
+  'impact-frame': {
+    shots: ['closeup-center', 'dutch-left', 'dutch-right', 'wide', 'macro'],
+    transitions: ['impact-invert', 'diagonal-slice', 'shutter-blink', 'hard-cut'],
+    moves: ['slam-hold', 'steady', 'tilt-swing'],
+    accents: ['bw-punch', 'speed-lines', 'halftone', 'bw-punch'],
+    minCutGap: 0.26,
+    stutterChance: 0.42,
+    nonZoomBias: false,
+  },
+  '3d-parallax': {
+    shots: ['parallax-3d', 'parallax-3d', 'pip-inset', 'parallax-3d'],
+    transitions: ['perspective-flip', 'slide-reveal', 'cross-zoom', 'diagonal-slice'],
+    moves: ['orbit-sway', 'slow-drift', 'pull-out'],
+    accents: ['aura-halo', 'none', 'warm-flare'],
+    minCutGap: 0.5,
+    stutterChance: 0.0,
+    nonZoomBias: true,
+  },
+  '1v1-rivals': {
+    shots: ['split-dual', 'wide', 'split-dual', 'closeup-center', 'dutch-left', 'dutch-right'],
+    transitions: ['wipe-split', 'diagonal-slice', 'whip-left', 'whip-right', 'hard-cut'],
+    moves: ['step-pan', 'slam-hold', 'pan-left', 'pan-right'],
+    accents: ['speed-lines', 'chromatic-burst', 'none'],
+    minCutGap: 0.34,
+    stutterChance: 0.14,
+    nonZoomBias: true,
   },
 };
 

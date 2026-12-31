@@ -18,6 +18,19 @@ export interface RenderContextState {
   clips: MediaClip[];
   isPlaying: boolean;
   isExporting?: boolean;
+  showWatermark?: boolean;
+}
+
+// Preload cropped electric-blue Dompic E icon for the DOMEDIT watermark
+let watermarkIcon: HTMLImageElement | null = null;
+function getWatermarkIcon(): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  if (!watermarkIcon) {
+    watermarkIcon = new Image();
+    watermarkIcon.crossOrigin = 'anonymous';
+    watermarkIcon.src = './assets/aistudio/domedit-e-blue.png';
+  }
+  return watermarkIcon.complete && watermarkIcon.naturalWidth > 0 ? watermarkIcon : null;
 }
 
 // Reusable offscreen buffers for Motion Tile, Glow Bloom, Cutout Matte, and Multi-Pass Transitions
@@ -1576,12 +1589,196 @@ export function renderEditFrame(
     ctx.restore();
   }
 
+  // --- SIGNATURE PER-ARCHETYPE IDENTITY LAYER ---
+  // Gives each of the 8 Edit Types an unmistakable look at a single glance.
+  if (isAfterDrop && !isCalmSection) {
+    if (segArchetype === 'impact-frame') {
+      // Bold white comic/manga ink inner border + stark high-contrast ink vignette
+      const borderW = Math.max(4, Math.round(width * 0.015));
+      ctx.save();
+      ctx.strokeStyle = kickHit > 0.35 ? '#070709' : '#f4f4f6';
+      ctx.lineWidth = borderW;
+      ctx.strokeRect(borderW * 0.8, borderW * 0.8, width - borderW * 1.6, height - borderW * 1.6);
+      // Heavy diagonal manga speed bursts around edges
+      ctx.strokeStyle = `rgba(255,255,255,${(0.28 + kickHit * 0.45).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2, width * 0.005);
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2 + Math.floor(currentTime * 12) * 0.23;
+        const r0 = Math.min(width, height) * (0.36 + (i % 3) * 0.05);
+        const r1 = Math.max(width, height) * 0.78;
+        ctx.beginPath();
+        ctx.moveTo(width / 2 + Math.cos(a) * r0, height / 2 + Math.sin(a) * r0);
+        ctx.lineTo(width / 2 + Math.cos(a) * r1, height / 2 + Math.sin(a) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (segArchetype === 'jedag-jedug') {
+      // Signature Indonesian/Brazilian JJ dual-tone electric pulse frame & kick bounce ring
+      const pulse = Math.max(0.25, kickHit * 0.95 + dropHit);
+      const col = seg.index % 2 === 0 ? `rgba(0, 168, 255, ${(pulse * 0.78).toFixed(2)})` : `rgba(212, 255, 0, ${(pulse * 0.78).toFixed(2)})`;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(5, Math.round(width * 0.018 * pulse));
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 24;
+      ctx.strokeRect(4, 4, width - 8, height - 8);
+      if (kickHit > 0.28) {
+        const ringR = Math.min(width, height) * (0.22 + (1 - kickHit) * 0.36);
+        ctx.lineWidth = Math.max(2, width * 0.006);
+        ctx.beginPath();
+        ctx.arc(width / 2, height / 2, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (segArchetype === 'velocity-twixtor') {
+      // Liquid Twixtor directional shutter streak trails + crisp cool shutter bars
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 0.22 + kickHit * 0.24;
+      const streak = Math.round(width * 0.045 * (0.35 + kickHit));
+      ctx.drawImage(curr, -streak, 0);
+      ctx.drawImage(curr, streak, 0);
+      // Sleek corner viewfinder tick marks (classic AMV velocity edit framing)
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = '#6fe3ff';
+      ctx.lineWidth = Math.max(1.5, width * 0.003);
+      const m = Math.round(width * 0.055);
+      const tick = Math.round(width * 0.045);
+      ctx.beginPath();
+      ctx.moveTo(m, m + tick); ctx.lineTo(m, m); ctx.lineTo(m + tick, m);
+      ctx.moveTo(width - m - tick, m); ctx.lineTo(width - m, m); ctx.lineTo(width - m, m + tick);
+      ctx.moveTo(m, height - m - tick); ctx.lineTo(m, height - m); ctx.lineTo(m + tick, height - m);
+      ctx.moveTo(width - m - tick, height - m); ctx.lineTo(width - m, height - m); ctx.lineTo(width - m, height - m - tick);
+      ctx.stroke();
+      ctx.restore();
+    } else if (segArchetype === 'ae-flow') {
+      // Silky After Effects golden amber film burn glow + soft film sprocket edge lines
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const warmSweep = (Math.sin(currentTime * 1.9) * 0.5 + 0.5);
+      const lg = ctx.createLinearGradient(0, 0, width, height);
+      lg.addColorStop(0, `rgba(255, 165, 70, ${(0.18 + warmSweep * 0.18).toFixed(2)})`);
+      lg.addColorStop(0.5, 'rgba(255, 110, 40, 0.02)');
+      lg.addColorStop(1, `rgba(255, 210, 120, ${(0.12 + (1 - warmSweep) * 0.2).toFixed(2)})`);
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 232, 195, 0.28)';
+      ctx.lineWidth = Math.max(1.5, width * 0.0025);
+      ctx.strokeRect(width * 0.035, height * 0.035, width * 0.93, height * 0.93);
+      ctx.restore();
+    } else if (segArchetype === '3d-parallax') {
+      // Crisp floating 3D depth card edge highlight + sweeping glass sheen
+      const tiltX = Math.sin(currentTime * 2.1) * width * 0.03;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130, 220, 255, 0.32)';
+      ctx.lineWidth = Math.max(1.5, width * 0.003);
+      ctx.strokeRect(width * 0.06, height * 0.08, width * 0.88, height * 0.84);
+      const sheen = ctx.createLinearGradient(width * 0.06 + tiltX, 0, width * 0.45 + tiltX, height);
+      sheen.addColorStop(0, 'rgba(255,255,255,0)');
+      sheen.addColorStop(0.5, 'rgba(160,235,255,0.09)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = sheen;
+      ctx.fillRect(width * 0.06, height * 0.08, width * 0.88, height * 0.84);
+      ctx.restore();
+    } else if (segArchetype === 'freeze-frame') {
+      // Crisp white polaroid flash border on freeze pops
+      if (seg.shotType === 'freeze-pop' || kickHit > 0.25) {
+        const alpha = Math.min(0.85, 0.28 + kickHit * 0.52);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+        ctx.lineWidth = Math.max(4, Math.round(width * 0.014));
+        ctx.strokeRect(width * 0.02, height * 0.02, width * 0.96, height * 0.96);
+        ctx.restore();
+      }
+    } else if (segArchetype === 'aura-edit') {
+      // Deep atmospheric edge darkness + subtle electric/cyan halo sweep centered high
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const ax = seg.cropX * width;
+      const ay = seg.cropY * height;
+      const halo = ctx.createRadialGradient(ax, ay, width * 0.02, ax, ay, width * 0.65);
+      halo.addColorStop(0, `rgba(0, 168, 255, ${(0.18 + kickHit * 0.26).toFixed(2)})`);
+      halo.addColorStop(0.45, 'rgba(0, 110, 210, 0.08)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    } else if (segArchetype === '1v1-rivals') {
+      // Versus Clash dual side edge bars (Electric Blue P1 left vs Crimson Red P2 right)
+      const barW = Math.max(5, Math.round(width * 0.014));
+      ctx.save();
+      ctx.fillStyle = seg.clipIndex % 2 === 0 ? '#00a8ff' : 'rgba(0, 168, 255, 0.35)';
+      ctx.fillRect(0, 0, barW, height);
+      ctx.fillStyle = seg.clipIndex % 2 === 1 ? '#ff3b30' : 'rgba(255, 59, 48, 0.35)';
+      ctx.fillRect(width - barW, 0, barW, height);
+      // Bottom beat-reactive power bar
+      const meterW = width * 0.56;
+      const mx = (width - meterW) / 2;
+      const my = height * (settings.letterbox ? 0.875 : 0.93);
+      const mh = Math.max(4, Math.round(height * 0.007));
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(mx, my, meterW, mh);
+      const p1Fill = Math.max(0.25, Math.min(0.75, 0.5 + (seg.clipIndex % 2 === 0 ? 1 : -1) * (0.12 + kickHit * 0.14)));
+      ctx.fillStyle = '#00a8ff';
+      ctx.fillRect(mx, my, meterW * p1Fill, mh);
+      ctx.fillStyle = '#ff3b30';
+      ctx.fillRect(mx + meterW * p1Fill, my, meterW * (1 - p1Fill), mh);
+      ctx.restore();
+    }
+  }
+
   // Cinema Letterbox bars
   if (settings.letterbox) {
     const barH = Math.round(height * (isAfterDrop ? 0.095 : 0.072));
     ctx.fillStyle = '#050507';
     ctx.fillRect(0, 0, width, barH);
     ctx.fillRect(0, height - barH, width, barH);
+  }
+
+  // --- DOM[E]DIT Watermark (shown for Free users, completely removed for PREMIUM) ---
+  if (state.showWatermark) {
+    const wmFont = Math.max(12, Math.round(Math.min(width, height) * 0.032));
+    const letterbar = settings.letterbox ? Math.round(height * (isAfterDrop ? 0.095 : 0.072)) : 0;
+    const rightPad = Math.round(width * 0.04);
+    const botPad = letterbar + Math.round(height * 0.025);
+    const y = height - botPad;
+    const iconImg = getWatermarkIcon();
+
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.font = `300 ${wmFont}px "Outfit", "DM Sans", sans-serif`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.shadowColor = 'rgba(0,0,0,0.72)';
+    ctx.shadowBlur = 6;
+
+    const wDOM = ctx.measureText('DOM').width;
+    const wDIT = ctx.measureText('DIT').width;
+    const iconH = wmFont * 0.84;
+    const iconW = iconImg ? iconH * (iconImg.naturalWidth / Math.max(1, iconImg.naturalHeight)) : wmFont * 0.56;
+    const gap = wmFont * 0.14;
+    const totalW = wDOM + gap + iconW + gap + wDIT;
+    let cursorX = width - rightPad - totalW;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('DOM', cursorX, y);
+    cursorX += wDOM + gap;
+
+    if (iconImg) {
+      ctx.drawImage(iconImg, cursorX, y - iconH / 2, iconW, iconH);
+    } else {
+      ctx.fillStyle = '#00a8ff';
+      ctx.fillText('E', cursorX, y);
+    }
+    cursorX += iconW + gap;
+
+    ctx.fillStyle = '#00a8ff';
+    ctx.fillText('DIT', cursorX, y);
+    ctx.restore();
   }
 
   ctx.restore();

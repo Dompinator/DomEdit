@@ -1,6 +1,16 @@
 export type AspectRatio = '9:16' | '16:9' | '1:1';
 
-export type WorkspaceView = 'studio' | 'library';
+export type WorkspaceView = 'studio' | 'library' | 'profile' | 'accounts';
+
+export type SurpriseLockKey =
+  | 'archetype'
+  | 'fusion'
+  | 'stylePreset'
+  | 'colorGrade'
+  | 'effects'
+  | 'toggles';
+
+export type SurpriseLocks = Record<SurpriseLockKey, boolean>;
 
 export type EditStyleId =
   | 'sigma-drift'

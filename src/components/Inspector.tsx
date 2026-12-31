@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Loader2, Play, Shuffle, Square, Upload } from 'lucide-react';
+import { Loader2, Lock, Play, Shuffle, Square, Unlock, Upload } from 'lucide-react';
 import { COLOR_GRADES, EDIT_ARCHETYPES, EDIT_PRESETS } from '../lib/editPresets';
 import type {
   EditArchetypeId,
@@ -7,10 +7,14 @@ import type {
   EditStyleId,
   LibraryTrackMeta,
   LoadedAudioTrack,
+  SurpriseLockKey,
+  SurpriseLocks,
 } from '../types/studio';
 
 interface InspectorProps {
   settings: EditSettings;
+  locks: SurpriseLocks;
+  onToggleLock: (key: SurpriseLockKey) => void;
   onUpdateSettings: (patch: Partial<EditSettings>) => void;
   onSelectPreset: (id: EditStyleId) => void;
   onSelectArchetype: (id: EditArchetypeId) => void;
@@ -24,6 +28,32 @@ interface InspectorProps {
   onUploadAudio: (file: File) => void;
   onOpenFullLibrary: () => void;
   lyricsCount?: number;
+}
+
+function LockToggle({
+  locked,
+  label,
+  onClick,
+}: {
+  locked: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={locked ? `Unlock ${label} for Surprise Me` : `Lock ${label} from Surprise Me`}
+      title={locked ? `${label} locked — Surprise Me won't change it` : `Lock ${label} from Surprise Me`}
+      className={`p-1 rounded border transition-colors cursor-pointer shrink-0 ${
+        locked
+          ? 'border-[#00a8ff]/60 bg-[#00a8ff]/15 text-[#00a8ff]'
+          : 'border-transparent text-[#686876] hover:text-[#c8c8d4] hover:border-[#2c2c38]'
+      }`}
+    >
+      {locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+    </button>
+  );
 }
 
 type InspectorTab = 'style' | 'sound' | 'effects';
@@ -93,6 +123,8 @@ function ToggleRow({
 
 export function Inspector({
   settings,
+  locks,
+  onToggleLock,
   onUpdateSettings,
   onSelectPreset,
   onSelectArchetype,
@@ -136,9 +168,16 @@ export function Inspector({
           <>
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="text-xs font-semibold text-[#9898a6]">
-                  Edit Types (8)
-                </h2>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h2 className="text-xs font-semibold text-[#9898a6] truncate">
+                    Edit Types (8)
+                  </h2>
+                  <LockToggle
+                    locked={locks.archetype}
+                    label="Edit Types"
+                    onClick={() => onToggleLock('archetype')}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={onSurpriseMe}
@@ -176,10 +215,17 @@ export function Inspector({
               {/* Hybrid Multi-Type Mix Controls */}
               <div className="mt-3 p-3 rounded border border-[#23232b] bg-[#14141a]/75 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="block text-[11px] font-semibold text-[#f4f4f6]">
-                      Mix Edit Types (Hybrid)
-                    </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="block text-[11px] font-semibold text-[#f4f4f6]">
+                        Mix Edit Types (Hybrid)
+                      </span>
+                      <LockToggle
+                        locked={locks.fusion}
+                        label="Mix Edit Types"
+                        onClick={() => onToggleLock('fusion')}
+                      />
+                    </div>
                     <span className="block text-[10px] text-[#858594]">
                       Blends multiple styles across drop &amp; switch-up phrases
                     </span>
@@ -228,9 +274,16 @@ export function Inspector({
             </div>
 
             <div className="pt-2 border-t border-[#23232b]">
-              <h2 className="text-xs font-semibold text-[#9898a6] mb-3">
-                Color &amp; Look Presets
-              </h2>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="text-xs font-semibold text-[#9898a6]">
+                  Color &amp; Look Presets
+                </h2>
+                <LockToggle
+                  locked={locks.stylePreset}
+                  label="Color & Look Presets"
+                  onClick={() => onToggleLock('stylePreset')}
+                />
+              </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {EDIT_PRESETS.map((preset) => {
                   const active = settings.styleId === preset.id;
@@ -258,9 +311,16 @@ export function Inspector({
             </div>
 
             <div>
-              <h2 className="text-xs font-semibold text-[#9898a6] mb-3">
-                Color Grade
-              </h2>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="text-xs font-semibold text-[#9898a6]">
+                  Color Grade
+                </h2>
+                <LockToggle
+                  locked={locks.colorGrade}
+                  label="Color Grade"
+                  onClick={() => onToggleLock('colorGrade')}
+                />
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 {COLOR_GRADES.map((g) => {
                   const active = settings.colorGrade === g.id;
@@ -444,6 +504,16 @@ export function Inspector({
         {tab === 'effects' && (
           <>
             <div className="space-y-5">
+              <div className="flex items-center justify-between gap-2 -mb-1">
+                <h2 className="text-xs font-semibold text-[#9898a6]">
+                  FX &amp; Motion Sliders
+                </h2>
+                <LockToggle
+                  locked={locks.effects}
+                  label="FX Sliders"
+                  onClick={() => onToggleLock('effects')}
+                />
+              </div>
               <SliderRow
                 label="Bass Zoom Punch"
                 value={settings.zoomPunch}
@@ -487,6 +557,16 @@ export function Inspector({
             </div>
 
             <div className="pt-3 border-t border-[#23232b]">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h2 className="text-xs font-semibold text-[#9898a6]">
+                  Edit Switches
+                </h2>
+                <LockToggle
+                  locked={locks.toggles}
+                  label="Edit Switches"
+                  onClick={() => onToggleLock('toggles')}
+                />
+              </div>
               <ToggleRow
                 label="Text Behind Subject"
                 description="Places pre-drop titles and lyrics cleanly behind your main subject."

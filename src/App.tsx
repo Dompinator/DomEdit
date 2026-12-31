@@ -13,11 +13,16 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { AccountsView } from './components/AccountsView';
+import { AuthGate } from './components/AuthGate';
+import { BrandLogo } from './components/BrandLogo';
 import { ExportModal } from './components/ExportModal';
 import { Inspector } from './components/Inspector';
+import { ProfileView } from './components/ProfileView';
 import { SoundLibrary } from './components/SoundLibrary';
 import { Timeline } from './components/Timeline';
 import { TopBar } from './components/TopBar';
+import { useAuth } from './contexts/AuthContext';
 import { analyzeCustomAudioFile, fetchTrackLyrics, pickVariedEditWindow } from './lib/beatDetector';
 import { renderEditFrame } from './lib/canvasRenderer';
 import {
@@ -50,8 +55,19 @@ import type {
   LibraryTrackMeta,
   LoadedAudioTrack,
   MediaClip,
+  SurpriseLockKey,
+  SurpriseLocks,
   WorkspaceView,
 } from './types/studio';
+
+const DEFAULT_LOCKS: SurpriseLocks = {
+  archetype: false,
+  fusion: false,
+  stylePreset: false,
+  colorGrade: false,
+  effects: false,
+  toggles: false,
+};
 
 function getCanvasSize(aspect: AspectRatio) {
   if (aspect === '9:16') return { w: 540, h: 960 };
@@ -60,9 +76,30 @@ function getCanvasSize(aspect: AspectRatio) {
 }
 
 export default function App() {
+  const { authReady, user, needsVerification } = useAuth();
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen w-full bg-[#070709] flex flex-col items-center justify-center gap-4">
+        <BrandLogo size="lg" />
+        <Loader2 className="w-5 h-5 animate-spin text-[#00a8ff]" />
+      </div>
+    );
+  }
+
+  if (!user || needsVerification) {
+    return <AuthGate />;
+  }
+
+  return <StudioApp />;
+}
+
+function StudioApp() {
+  const { isAdmin, isPremium } = useAuth();
   const [activeView, setActiveView] = useState<WorkspaceView>('studio');
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>('9:16');
   const [settings, setSettings] = useState<EditSettings>(DEFAULT_EDIT_SETTINGS);
+  const [locks, setLocks] = useState<SurpriseLocks>(DEFAULT_LOCKS);
   const [editSeed, setEditSeed] = useState<number>(101);
   const [variationIndex, setVariationIndex] = useState<number>(0);
   const [semanticSummary, setSemanticSummary] = useState<string>('');
@@ -71,6 +108,10 @@ export default function App() {
     notes: string;
   } | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
+
+  const handleToggleLock = useCallback((key: SurpriseLockKey) => {
+    setLocks((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
 
   // Real user-uploaded media clips
   const [clips, setClips] = useState<MediaClip[]>([]);
@@ -436,6 +477,7 @@ export default function App() {
             segments,
             clips,
             isPlaying: isPlayingRef.current,
+            showWatermark: !isPremium,
           });
         }
       }
@@ -445,7 +487,7 @@ export default function App() {
 
     rafRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [activeTrack, aspectRatio, clips, segments, settings, stopPlayback]);
+  }, [activeTrack, aspectRatio, clips, isPremium, segments, settings, stopPlayback]);
 
   // Add video/photo files -> fast analyze + cache crisp action frames -> background semantic tag
   const handleAddMedia = useCallback(async (fileList: FileList | File[]) => {
@@ -643,16 +685,24 @@ export default function App() {
         semanticSummary,
         surpriseMe,
         settings.fusionEnabled,
-        settings.secondaryArchetypeId
+        settings.secondaryArchetypeId,
+        surpriseMe ? locks : undefined,
+        settings.styleId,
+        settings.colorGrade
       );
 
       const nextSeed = Math.floor(Math.random() * 1_000_000) + nextVar * 173;
       const nextSettings: EditSettings = {
         ...settings,
-        archetypeId: plan.archetypeId,
-        secondaryArchetypeId: plan.secondaryArchetypeId,
-        colorGrade: plan.colorGrade,
         ...plan.tuning,
+        archetypeId: plan.archetypeId,
+        fusionEnabled: plan.fusionEnabled,
+        secondaryArchetypeId: plan.secondaryArchetypeId,
+        styleId: plan.styleId,
+        colorGrade: plan.colorGrade,
+        // Keep SFX and Following Lyrics strictly under user control (off by default)
+        sfxEnabled: settings.sfxEnabled,
+        syncLyrics: settings.syncLyrics,
       };
       const nextSegments = buildEditPlan(updatedTrack.beatMap, clips, nextSettings, nextSeed);
 
@@ -672,6 +722,7 @@ export default function App() {
     [
       activeTrack,
       clips,
+      locks,
       semanticSummary,
       settings,
       startPlayback,
@@ -690,6 +741,7 @@ export default function App() {
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
+        activeView !== 'studio' ||
         isExportOpen
       ) {
         return;
@@ -706,7 +758,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeTrack, clips.length, handleGenerateEdit, handleSeek, isExportOpen, startPlayback, stopPlayback]);
+  }, [activeTrack, activeView, clips.length, handleGenerateEdit, handleSeek, isExportOpen, startPlayback, stopPlayback]);
 
   // Audio upload handler
   const handleUploadAudio = useCallback(
@@ -836,6 +888,7 @@ export default function App() {
         activeView={activeView}
         onChangeView={setActiveView}
         onOpenExport={handleOpenExport}
+        isAdmin={isAdmin}
       />
 
       {activeView === 'library' ? (
@@ -849,6 +902,10 @@ export default function App() {
           onUploadAudio={handleUploadAudio}
           customTrackName={activeTrack?.isCustom ? activeTrack.title : null}
         />
+      ) : activeView === 'profile' ? (
+        <ProfileView />
+      ) : activeView === 'accounts' && isAdmin ? (
+        <AccountsView />
       ) : (
         <main className="flex-1 flex flex-col lg:flex-row min-h-0">
           {/* Dominant Stage */}
@@ -1187,6 +1244,8 @@ export default function App() {
 
           <Inspector
             settings={settings}
+            locks={locks}
+            onToggleLock={handleToggleLock}
             onUpdateSettings={handleUpdateSettings}
             onSelectPreset={handleSelectPreset}
             onSelectArchetype={handleSelectArchetype}
@@ -1212,6 +1271,7 @@ export default function App() {
         settings={settings}
         segments={segments}
         aspectRatio={aspectRatio}
+        showWatermark={!isPremium}
       />
     </div>
   );

@@ -20,6 +20,7 @@ interface ExportModalProps {
   settings: EditSettings;
   segments: CutSegment[];
   aspectRatio: AspectRatio;
+  showWatermark?: boolean;
 }
 
 function getExportDimensions(aspectRatio: AspectRatio, resolution: '720p' | '1080p') {
@@ -53,6 +54,7 @@ export function ExportModal({
   settings,
   segments,
   aspectRatio,
+  showWatermark = false,
 }: ExportModalProps) {
   const [options, setOptions] = useState<ExportOptions>({
     resolution: '720p',
@@ -96,6 +98,7 @@ export function ExportModal({
           clips,
           isPlaying: false,
           isExporting: true,
+          showWatermark,
         });
       }
     }
@@ -296,6 +299,7 @@ export function ExportModal({
           clips,
           isPlaying: true,
           isExporting: true,
+          showWatermark,
         });
 
         setProgress(Math.min(99, Math.round((elapsedReal / realDurationSec) * 100)));
@@ -512,7 +516,13 @@ export function ExportModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#23232b] bg-[#0b0b0f]">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-[#23232b] bg-[#0b0b0f]">
+          <span className="text-[11px] text-[#858594]">
+            {showWatermark
+              ? 'Free plan · DOMEDIT watermark included'
+              : 'PREMIUM · No watermark'}
+          </span>
+          <div className="flex items-center gap-3">
           {status === 'rendering' ? (
             <button
               type="button"
@@ -540,6 +550,7 @@ export function ExportModal({
               </button>
             </>
           )}
+          </div>
         </div>
       </div>
     </div>

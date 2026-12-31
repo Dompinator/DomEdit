@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Verified Dompinator admin check (NEVER trust email without email_verified == true)
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'codompic@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Blueprint Validation Helper: UserProfile (synced with firebase-blueprint.json)
+    // Note: Never references existing() or diff() so it executes safely on both create and update.
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'username', 'bio', 'photoURL', 'email', 'isPremium', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'username', 'bio', 'photoURL', 'email', 'isPremium', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 32
+        && data.username.matches('^[a-zA-Z0-9_.\\- ]+$')
+        && data.bio is string
+        && data.bio.size() <= 280
+        && data.photoURL is string
+        && data.photoURL.size() <= 12000
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.isPremium is bool
+        && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- /users/{userId} ---
+    // PII Isolation (Pillar 6): Only owner or verified Dompinator admin can read a profile.
+    // Only verified Dompinator admin can list accounts for the Accounts management panel.
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      // Pillar 4.10 order: Auth -> Static Validation -> Relational/Identity Validation
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && isOwner(userId)
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().role == 'admin')
+          || (incoming().isPremium == false && incoming().role == 'user')
+        );
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Verified Dompinator admin granting/revoking Premium (or editing account status)
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['isPremium', 'role', 'updatedAt']))
+          // Action 2: Owner editing their own username, bio, or avatar photo
+          || (isOwner(userId)
+            && incoming().isPremium == existing().isPremium
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'bio', 'photoURL', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+  }
+}

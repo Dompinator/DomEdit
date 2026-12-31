@@ -2,7 +2,7 @@
 
 @theme {
   --font-display: "Chakra Petch", "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-logo: "Syne", "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-logo: "Outfit", "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -13,6 +13,7 @@
   --color-line-strong: #32323d;
   --color-accent: #d4ff00;
   --color-accent-hover: #c2eb00;
+  --color-electric: #00a8ff;
   --color-drop: #ff4d2e;
   --color-ink: #f4f4f6;
   --color-ink-muted: #9898a6;
